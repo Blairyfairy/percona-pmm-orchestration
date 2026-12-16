@@ -1,0 +1,8 @@
+---
+- name: Deploy Percona, ProxySQL, and PMM via Orchestrated Architecture
+  hosts: db_servers
+  become: true
+  roles:
+    - docker
+    - proxysql
+    - pmm-client
