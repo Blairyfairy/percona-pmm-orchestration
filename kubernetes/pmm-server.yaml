@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pmm-server
+  labels:
+    app: pmm-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pmm-server
+  template:
+    metadata:
+      labels:
+        app: pmm-server
+    spec:
+      containers:
+      - name: pmm-server
+        image: percona/pmm-server:2
+        ports:
+        - containerPort: 80
+        - containerPort: 443
+        volumeMounts:
+        - name: pmm-storage
+          mountPath: /srv
+      volumes:
+      - name: pmm-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pmm-server-service
+spec:
+  selector:
+    app: pmm-server
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 80
+  type: NodePort

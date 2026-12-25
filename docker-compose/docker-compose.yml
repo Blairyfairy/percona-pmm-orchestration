@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  pmm-server:
+    image: percona/pmm-server:2
+    container_name: pmm-server
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - pmm-data:/srv
+    restart: always
+
+  percona-db:
+    image: percona/percona-server:8.0
+    container_name: percona-db
+    environment:
+      MYSQL_ROOT_PASSWORD: production_root_secure_pass
+      MYSQL_DATABASE: app_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_secure_password
+    ports:
+      - "33061:3306"
+    volumes:
+      - percona-data:/var/lib/mysql
+    restart: always
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  proxysql:
+    image: proxysql/proxysql:latest
+    container_name: proxysql
+    ports:
+      - "3306:3306"
+      - "6032:6032"
+    volumes:
+      - ./proxysql.cnf:/etc/proxysql.cnf
+      - proxysql-data:/var/lib/proxysql
+    depends_on:
+      - percona-db
+    restart: always
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 21600 --cleanup --label-enable
+    restart: always
+
+volumes:
+  pmm-data:
+  percona-data:
+  proxysql-data:

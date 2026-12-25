@@ -1,0 +1,24 @@
+---
+- name: Secure config directory
+  file:
+    path: /etc/proxysql
+    state: directory
+    mode: '0755'
+
+- name: Deploy dynamic ProxySQL Configuration mapping template
+  template:
+    src: proxysql.cnf.j2
+    dest: /etc/proxysql/proxysql.cnf
+    mode: '0644'
+
+- name: Launch runtime instances of ProxySQL container
+  docker_container:
+    name: proxysql-orchestrated
+    image: proxysql/proxysql:latest
+    state: started
+    restart_policy: always
+    ports:
+      - "3306:3306"
+      - "6032:6032"
+    volumes:
+      - /etc/proxysql/proxysql.cnf:/etc/proxysql.cnf

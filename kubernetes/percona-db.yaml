@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: percona-db
+  labels:
+    app: percona-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: percona-db
+  template:
+    metadata:
+      labels:
+        app: percona-db
+    spec:
+      containers:
+      - name: percona-db
+        image: percona/percona-server:8.0
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: production_root_secure_pass
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: db-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: db-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: percona-db-service
+spec:
+  selector:
+    app: percona-db
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306

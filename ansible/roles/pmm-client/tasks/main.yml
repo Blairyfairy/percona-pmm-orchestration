@@ -1,0 +1,19 @@
+---
+- name: Download Percona PMM-client package installer
+  get_url:
+    url: https://repo.percona.com/apt/percona-release_latest.generic_all.deb
+    dest: /tmp/percona-release.deb
+
+- name: Register local Percona distributions repository
+  apt:
+    deb: /tmp/percona-release.deb
+
+- name: Install pmm2-client native service binaries
+  apt:
+    name: pmm2-client
+    state: present
+    update_cache: true
+
+- name: Configure client linkage to target PMM central metrics server
+  command: pmm-admin config --server-url=http://admin:admin@192.168.1.100:8080
+  ignore_errors: true
